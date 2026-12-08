@@ -17,11 +17,22 @@ jobs:
       - uses: actions/checkout@v4
       - name: Assemble site
         run: |
-          mkdir -p site
+          set -e
+          mkdir -p site/reader
           cp index.html site/index.html
           curl -sSLo site/pdf.min.mjs https://unpkg.com/pdfjs-dist@4.10.38/build/pdf.min.mjs
           curl -sSLo site/pdf.worker.min.mjs https://unpkg.com/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs
           curl -sSLo site/xlsx.full.min.js https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js
+          # The photo reader is served from this site, never from someone else's
+          # CDN. These files are only fetched by the browser when the photo
+          # button is used.
+          curl -sSLo site/reader/tesseract.min.js https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js
+          curl -sSLo site/reader/worker.min.js https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js
+          curl -sSLo site/reader/tesseract-core-simd-lstm.wasm.js https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core-simd-lstm.wasm.js
+          curl -sSLo site/reader/eng.traineddata.gz https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz
+          curl -sSLo site/reader/ara.traineddata.gz https://cdn.jsdelivr.net/npm/@tesseract.js-data/ara/4.0.0_best_int/ara.traineddata.gz
+          for f in site/reader/*; do test -s "$f" || { echo "missing $f"; exit 1; }; done
+          ls -l site/reader
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
