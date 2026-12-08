@@ -19,14 +19,9 @@ jobs:
         run: |
           mkdir -p site
           cp index.html site/index.html
-          curl -sSLo site/worker.min.js https://unpkg.com/tesseract.js@5.1.1/dist/worker.min.js
-          curl -sSLo site/tesseract-core-simd-lstm.wasm https://unpkg.com/tesseract.js-core@5.1.1/tesseract-core-simd-lstm.wasm
-          curl -sSLo site/tesseract-core-simd-lstm.wasm.js https://unpkg.com/tesseract.js-core@5.1.1/tesseract-core-simd-lstm.wasm.js
           curl -sSLo site/pdf.min.mjs https://unpkg.com/pdfjs-dist@4.10.38/build/pdf.min.mjs
           curl -sSLo site/pdf.worker.min.mjs https://unpkg.com/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs
           curl -sSLo site/xlsx.full.min.js https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js
-          curl -sSLo site/eng.traineddata.gz https://tessdata.projectnaptha.com/4.0.0_fast/eng.traineddata.gz
-          curl -sSLo site/ara.traineddata.gz https://tessdata.projectnaptha.com/4.0.0_fast/ara.traineddata.gz
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
