@@ -82,7 +82,7 @@ CURAM 1GM 12 TAB`,onChange:d=>r(d.currentTarget.value)})]}),f.jsxs("label",{clas
 </script>
 <script>
 /* ---- v103 ---- */
-(function(){var K='wh-discounts.warehouses.v1',MAX=90,V='١٠٣';
+(function(){var K='wh-discounts.warehouses.v1',MAX=90,V='١٠٤';
 function flag(r){if(!r||r.review)return false;if(typeof r.d==='number'&&r.d>MAX){r.d=null;r.review='خصم مش منطقي';return true}if(r.p==null||!(r.p>0)){r.d=null;r.review='السعر ناقص';return true}if(r.d==null){r.review='الخصم ناقص';return true}return false}
 var CAN=[['كلاود','كلاود'],['كلود','كلاود'],['اسيا','آسيا'],['دلتا','دلة'],['دلة','دلة'],['دله','دلة'],['اندلس','الأندلس']];
 function bare(t){return (t||'').replace(/[أإآا]/g,'ا').trim()}
@@ -97,10 +97,10 @@ function scoped(){var b=sheet();if(!b)return null;var w=store(b);var lines=docum
 var wr=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText.bind(navigator.clipboard):null;
 if(wr)navigator.clipboard.writeText=function(t){var b=scoped();return wr(b||t)};
 function paint(){var b=sheet();if(!b)return;var a=b.querySelector('.sheet-text');if(!a)return;var s2=scoped();if(s2&&a.value!==s2)a.value=s2}
-function badge(){if(document.getElementById('app-version'))return;var t=document.createElement('div');t.id='app-version';t.textContent='نسخة '+V;t.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;background:#0f6b5a;color:#fff;font:700 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:999px;opacity:.9;pointer-events:none;direction:rtl';document.body.appendChild(t)}
+function badge(){if(document.getElementById('app-version'))return;var t=document.createElement('div');t.id='app-version';t.textContent=V;t.style.cssText='position:fixed;left:10px;bottom:10px;z-index:2147483000;background:#0f6b5a;color:#fff;font:700 12px/1 system-ui,sans-serif;padding:7px 10px;border-radius:999px;opacity:.92;pointer-events:none;direction:rtl;transform:translateZ(0)';document.documentElement.appendChild(t)}
 var st=document.createElement('style');st.textContent='.sheet-card>.btn{position:sticky;bottom:6px;z-index:5;box-shadow:0 6px 16px rgba(0,0,0,.12)}.rv-hint{margin:0;font-size:12.5px;font-weight:700;color:#8a5a00;background:#fdf3dc;border-radius:10px;padding:8px 10px;line-height:1.5}';document.head.appendChild(st);
 function hint(){var c=document.querySelector('.sheet-card');if(!c)return;var t=c.querySelector('.sheet-title');if(!t||(t.textContent||'').indexOf('مراجعة')<0)return;if(c.querySelector('.rv-hint'))return;var n=document.createElement('p');n.className='rv-hint';n.textContent='المخزن مش بيتسجل غير لما تدوس حفظ تحت — من غيرها مش هيظهر في المقارنة.';var l=c.querySelector('.rv-list');if(l&&l.parentNode)l.parentNode.insertBefore(n,l.nextSibling);else c.appendChild(n)}
 var tm=null;new MutationObserver(function(){if(tm)clearTimeout(tm);tm=setTimeout(function(){badge();paint();hint()},80)}).observe(document.body,{childList:true,subtree:true});badge()})();
 </script>
 </body>
-</html>
+  </html>
