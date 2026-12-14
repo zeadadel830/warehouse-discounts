@@ -98,7 +98,7 @@ var wr=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.wr
 if(wr)navigator.clipboard.writeText=function(t){var b=scoped();return wr(b||t)};
 function paint(){var b=sheet();if(!b)return;var a=b.querySelector('.sheet-text');if(!a)return;var s2=scoped();if(s2&&a.value!==s2)a.value=s2}
 var st=document.createElement('style');
-st.textContent='.picker::after{content:"v110";display:inline-block;margin-top:10px;background:#eef2ee;color:#0f6b5a;border:1px solid #dfe5df;border-radius:999px;padding:5px 10px;font:700 12px/1 system-ui,sans-serif;direction:ltr}'
+st.textContent='.picker::after{content:"v111";display:inline-block;margin-top:10px;background:#eef2ee;color:#0f6b5a;border:1px solid #dfe5df;border-radius:999px;padding:5px 10px;font:700 12px/1 system-ui,sans-serif;direction:ltr}'
 +'.sheet-card .rv-list::after{content:"المخزن مش بيتسجل غير لما تدوس حفظ تحت — من غيرها مش هيظهر في المقارنة.";display:block;margin-top:8px;font-size:12.5px;font-weight:700;color:#8a5a00;background:#fdf3dc;border-radius:10px;padding:8px 10px;line-height:1.5}'
 +'.sheet-card>.btn{position:sticky;bottom:6px;z-index:5;box-shadow:0 6px 16px rgba(0,0,0,.12)}';
 document.head.appendChild(st);
@@ -244,6 +244,86 @@ var tm=null;new MutationObserver(function(){if(tm)clearTimeout(tm);tm=setTimeout
     }
     return write.call(this,key,value);
   };
+})();
+</script>
+
+<script>
+/* ---- v111: كشف التكرار من محتوى الصفوف، مش من بايتات الملف ---- */
+(function(){
+  if(window.__whDup2) return; window.__whDup2=1;
+  var SHEETS='wh-discounts.sheets.v1', KEY='wh-discounts.warehouses.v1';
+
+  // إنذار v109 بيقارن بايتات الملف، وده بيطلع غلط على ملفين مختلفين.
+  // بنخلي خريطته فاضية دايمًا فمش بيسأل، والفحص بقى عندنا تحت.
+  var read=Storage.prototype.getItem;
+  Storage.prototype.getItem=function(k){
+    if(k===SHEETS) return '{}';
+    return read.call(this,k);
+  };
+
+  function saved(){
+    try{ var list=JSON.parse(read.call(localStorage,KEY)||'[]'); return Array.isArray(list)?list:[]; }catch(e){ return []; }
+  }
+  function keyOf(name,d,p){ return String(name||'').trim()+'|'+(d==null?'':d)+'|'+(p==null?'':p); }
+
+  function rowsOnScreen(){
+    var rows=[], list=document.querySelectorAll('.rv-row');
+    for(var i=0;i<list.length;i++){
+      var nm=list[i].querySelector('.rv-name');
+      if(!nm) continue;
+      var ins=list[i].querySelectorAll('input');
+      var d=ins[0]?String(ins[0].value).trim():'';
+      var p=ins[1]?String(ins[1].value).trim():'';
+      rows.push(keyOf(nm.textContent,d,p));
+    }
+    return rows;
+  }
+
+  function banner(text,strong){
+    var old=document.getElementById('dup-banner'); if(old) old.remove();
+    var d=document.createElement('div'); d.id='dup-banner';
+    d.style.cssText='position:fixed;inset-inline:10px;bottom:14px;z-index:2147482000;background:'+(strong?'#8a5a00':'#0f6b5a')+';color:#fff;font:700 13px/1.6 system-ui,sans-serif;padding:12px 14px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);direction:rtl';
+    d.textContent=text; document.documentElement.appendChild(d);
+    setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); },12000);
+  }
+
+  var done=false, timer=null;
+  function check(){
+    var card=document.querySelector('.sheet-card');
+    if(!card) { done=false; return; }
+    var title=card.querySelector('.sheet-title');
+    var text=title?title.textContent||'':'';
+    if(text.indexOf('مراجعة')<0) return;
+    if(done) return;
+    var rows=rowsOnScreen();
+    if(rows.length<20) return;               // لسه ما اتعرضوش
+    done=true;
+    var mine={}; for(var i=0;i<rows.length;i++) mine[rows[i]]=1;
+    var stores=saved();
+    for(var s=0;s<stores.length;s++){
+      var theirs=stores[s].rows||[];
+      if(theirs.length<20) continue;
+      var hit=0;
+      for(var j=0;j<theirs.length;j++){
+        if(mine[keyOf(theirs[j].name,theirs[j].d,theirs[j].p)]) hit++;
+      }
+      var share=hit/Math.max(rows.length,theirs.length);
+      if(share>=0.95){
+        banner('الشيت ده مطابق لشيت «'+stores[s].w+'» المرفوع قبل كده — لو ده نفس الملف مش محتاج ترفعه تاني.',true);
+        return;
+      }
+      if(share>=0.6){
+        banner('فيه شيت قريب من «'+stores[s].w+'» المرفوع قبل كده — لو ده تحديث كمّل حفظ عادي.');
+        return;
+      }
+    }
+  }
+
+  var tm=null;
+  new MutationObserver(function(){
+    if(tm) clearTimeout(tm);
+    tm=setTimeout(check,120);
+  }).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
