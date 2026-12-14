@@ -98,7 +98,7 @@ var wr=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.wr
 if(wr)navigator.clipboard.writeText=function(t){var b=scoped();return wr(b||t)};
 function paint(){var b=sheet();if(!b)return;var a=b.querySelector('.sheet-text');if(!a)return;var s2=scoped();if(s2&&a.value!==s2)a.value=s2}
 var st=document.createElement('style');
-st.textContent='.picker::after{content:"v109";display:inline-block;margin-top:10px;background:#eef2ee;color:#0f6b5a;border:1px solid #dfe5df;border-radius:999px;padding:5px 10px;font:700 12px/1 system-ui,sans-serif;direction:ltr}'
+st.textContent='.picker::after{content:"v110";display:inline-block;margin-top:10px;background:#eef2ee;color:#0f6b5a;border:1px solid #dfe5df;border-radius:999px;padding:5px 10px;font:700 12px/1 system-ui,sans-serif;direction:ltr}'
 +'.sheet-card .rv-list::after{content:"المخزن مش بيتسجل غير لما تدوس حفظ تحت — من غيرها مش هيظهر في المقارنة.";display:block;margin-top:8px;font-size:12.5px;font-weight:700;color:#8a5a00;background:#fdf3dc;border-radius:10px;padding:8px 10px;line-height:1.5}'
 +'.sheet-card>.btn{position:sticky;bottom:6px;z-index:5;box-shadow:0 6px 16px rgba(0,0,0,.12)}';
 document.head.appendChild(st);
@@ -171,5 +171,80 @@ var tm=null;new MutationObserver(function(){if(tm)clearTimeout(tm);tm=setTimeout
 })();
 </script>
 
+
+<script>
+/* ---- v110: تخزين مضغوط + رسائل خطأ ---- */
+(function(){
+  var K='wh-discounts.warehouses.v1';
+  var read=Storage.prototype.getItem, write=Storage.prototype.setItem;
+
+  var MAX=90, CAN=[['كلاود','كلاود'],['كلود','كلاود'],['اسيا','آسيا'],['دلتا','دلة'],['دلة','دلة'],['دله','دلة'],['اندلس','الأندلس']];
+  function bare(t){return (t||'').replace(/[أإآا]/g,'ا').trim()}
+  function canon(n){var raw=(n||'').trim(),f=bare(raw);for(var i=0;i<CAN.length;i++){if(f.indexOf(bare(CAN[i][0]))>=0)return CAN[i][1]}return raw.replace(/\s*(فارم|فارما|فارماسي|فارماسى)\s*$/i,'').trim()||raw}
+  function mark(r){
+    if(!r||r.review)return;
+    if(typeof r.d==='number'&&r.d>MAX){r.d=null;r.review='خصم مش منطقي';return}
+    if(r.p==null||!(r.p>0)){r.d=null;r.review='السعر ناقص';return}
+    if(r.d==null){r.review='الخصم ناقص';}
+  }
+  function pack(list){
+    var out=[];
+    for(var i=0;i<list.length;i++){
+      var st=list[i]||{}, rows=Array.isArray(st.rows)?st.rows:[], rs=[];
+      st.w=canon(st.w);
+      for(var m=0;m<rows.length;m++){if(rows[m]){rows[m].w=st.w;mark(rows[m]);}}
+      for(var j=0;j<rows.length;j++){
+        var r=rows[j]||{}, row=[r.name,r.d,r.p];
+        if(r.po!=null)row[3]=r.po;
+        if(r.do!=null)row[4]=r.do;
+        if(r.review)row[5]=r.review;
+        rs.push(row);
+      }
+      out.push([st.w,st.date,rs]);
+    }
+    return JSON.stringify(out);
+  }
+  function unpack(text){
+    var list=JSON.parse(text), out=[];
+    for(var i=0;i<list.length;i++){
+      var st=list[i]||[], rs=st[2]||[], rows=[];
+      for(var j=0;j<rs.length;j++){
+        var row=rs[j]||[];
+        rows.push({w:st[0],name:row[0],d:row[1]==null?null:row[1],p:row[2]==null?null:row[2],po:row[3]==null?null:row[3],do:row[4]==null?null:row[4],review:row[5]||null});
+      }
+      out.push({w:st[0],date:st[1],rows:rows});
+    }
+    return out;
+  }
+
+  Storage.prototype.getItem=function(key){
+    if(key===K){
+      var text=read.call(this,key);
+      if(text==null)return null;
+      try{ return JSON.stringify(unpack(text)); }catch(e){ return text; }
+    }
+    return read.call(this,key);
+  };
+
+  Storage.prototype.setItem=function(key,value){
+    if(key===K&&typeof value==='string'){
+      var packed;
+      try{ packed=pack(JSON.parse(value)); }catch(e){ packed=value; }
+      try{ return write.call(this,key,packed); }
+      catch(err){
+        var msg=String(err&&err.name||'')+' '+String(err&&err.message||'');
+        var box=document.getElementById('save-alert');
+        if(!box){box=document.createElement('div');box.id='save-alert';box.className='save-alert';document.documentElement.appendChild(box);}
+        box.textContent=(msg.indexOf('Quota')>=0||msg.indexOf('quota')>=0)
+          ? 'مساحة المتصفح امتلت. امسح مخزن مش محتاجه من شاشة المخازن وجرّب تاني — التخزين الحالي بياخد حوالي ١٠٠ ألف صنف.'
+          : 'الحفظ فشل: '+msg;
+        setTimeout(function(){if(box.parentNode)box.parentNode.removeChild(box);},15000);
+        throw err;
+      }
+    }
+    return write.call(this,key,value);
+  };
+})();
+</script>
 </body>
 </html>
