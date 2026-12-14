@@ -98,7 +98,7 @@ var wr=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.wr
 if(wr)navigator.clipboard.writeText=function(t){var b=scoped();return wr(b||t)};
 function paint(){var b=sheet();if(!b)return;var a=b.querySelector('.sheet-text');if(!a)return;var s2=scoped();if(s2&&a.value!==s2)a.value=s2}
 var st=document.createElement('style');
-st.textContent='.picker::after{content:"v111";display:inline-block;margin-top:10px;background:#eef2ee;color:#0f6b5a;border:1px solid #dfe5df;border-radius:999px;padding:5px 10px;font:700 12px/1 system-ui,sans-serif;direction:ltr}'
+st.textContent='.picker::after{content:"v112";display:inline-block;margin-top:10px;background:#eef2ee;color:#0f6b5a;border:1px solid #dfe5df;border-radius:999px;padding:5px 10px;font:700 12px/1 system-ui,sans-serif;direction:ltr}'
 +'.sheet-card .rv-list::after{content:"المخزن مش بيتسجل غير لما تدوس حفظ تحت — من غيرها مش هيظهر في المقارنة.";display:block;margin-top:8px;font-size:12.5px;font-weight:700;color:#8a5a00;background:#fdf3dc;border-radius:10px;padding:8px 10px;line-height:1.5}'
 +'.sheet-card>.btn{position:sticky;bottom:6px;z-index:5;box-shadow:0 6px 16px rgba(0,0,0,.12)}';
 document.head.appendChild(st);
@@ -324,6 +324,21 @@ var tm=null;new MutationObserver(function(){if(tm)clearTimeout(tm);tm=setTimeout
     if(tm) clearTimeout(tm);
     tm=setTimeout(check,120);
   }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
+<script>
+/* ---- v112: الجدول الأول، وكارت الاقتراح بعده ---- */
+(function(){
+  if(window.__whOrder) return; window.__whOrder=1;
+  var st=document.createElement('style');
+  st.textContent=''
+   +'.main>.searchbox{order:1}'
+   +'.main>.label:has(+.mx-wrap){order:2}'
+   +'.main>.mx-wrap{order:3}'
+   +'.main>.res{order:4}'
+   +'.main>*{order:5}';
+  document.head.appendChild(st);
 })();
 </script>
 </body>
